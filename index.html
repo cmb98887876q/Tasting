@@ -37,7 +37,6 @@
     min-height: 100vh;
   }
 
-  /* Main App Container matching NCVT Online Electrician CBT layout */
   .app-wrapper {
     width: 100%;
     max-width: 480px;
@@ -118,7 +117,6 @@
     padding: 12px 16px 4px;
   }
 
-  /* Filter Tabs */
   .filter-tabs {
     display: flex;
     justify-content: center;
@@ -148,7 +146,6 @@
     color: #ffffff;
   }
 
-  /* Category Grid */
   .category-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -208,7 +205,6 @@
     background-color: var(--sky-bg);
   }
 
-  /* Top White Header Bar */
   .quiz-top-header {
     background-color: #ffffff;
     padding: 10px 14px;
@@ -229,10 +225,6 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
-  }
-
-  .back-btn:active {
-    background: #f1f5f9;
   }
 
   .back-icon {
@@ -273,7 +265,6 @@
     color: #0f172a;
   }
 
-  /* Orange Topic Banner */
   .orange-topic-banner {
     background-color: var(--banner-orange);
     color: var(--primary-blue);
@@ -284,7 +275,6 @@
     letter-spacing: 0.2px;
   }
 
-  /* Status Info Row */
   .quiz-status-row {
     display: flex;
     justify-content: space-between;
@@ -301,7 +291,6 @@
     margin-left: 4px;
   }
 
-  /* Question Card with Overlapping Pill Counter */
   .question-wrapper {
     position: relative;
     margin: 18px 14px 14px;
@@ -350,7 +339,6 @@
     margin-right: auto;
   }
 
-  /* Options List */
   .options-list {
     display: flex;
     flex-direction: column;
@@ -398,7 +386,6 @@
     cursor: not-allowed;
   }
 
-  /* Next Button */
   .action-footer {
     padding: 0 14px 20px;
     margin-top: auto;
@@ -418,11 +405,7 @@
     box-shadow: 0 4px 10px rgba(15, 61, 122, 0.25);
   }
 
-  .next-btn:active {
-    transform: scale(0.99);
-  }
-
-  /* --- ENHANCED CBT RESULT SCREEN --- */
+  /* --- RESULT SCREEN --- */
   #result-screen {
     display: none;
     flex-direction: column;
@@ -470,7 +453,6 @@
     border: 1.5px solid #dc2626;
   }
 
-  /* Circular Percentage Ring */
   .score-ring-wrap {
     display: flex;
     align-items: center;
@@ -531,7 +513,6 @@
     color: #475569;
   }
 
-  /* 4-Box Stat Breakdown Grid */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -548,20 +529,9 @@
     padding: 8px 4px;
   }
 
-  .stat-box.st-correct {
-    background: #f0fdf4;
-    border-color: #86efac;
-  }
-
-  .stat-box.st-wrong {
-    background: #fef2f2;
-    border-color: #fca5a5;
-  }
-
-  .stat-box.st-time {
-    background: #eff6ff;
-    border-color: #93c5fd;
-  }
+  .stat-box.st-correct { background: #f0fdf4; border-color: #86efac; }
+  .stat-box.st-wrong { background: #fef2f2; border-color: #fca5a5; }
+  .stat-box.st-time { background: #eff6ff; border-color: #93c5fd; }
 
   .stat-val {
     font-size: 16px;
@@ -580,7 +550,6 @@
     margin-top: 2px;
   }
 
-  /* Action Button Pair */
   .result-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -594,24 +563,11 @@
     font-weight: 800;
     cursor: pointer;
     border: 2px solid var(--primary-blue);
-    transition: transform 0.15s ease;
   }
 
-  .btn-result:active {
-    transform: scale(0.98);
-  }
+  .btn-reattempt { background: #ffffff; color: var(--primary-blue); }
+  .btn-topics { background: var(--banner-orange); color: var(--primary-blue); }
 
-  .btn-reattempt {
-    background: #ffffff;
-    color: var(--primary-blue);
-  }
-
-  .btn-topics {
-    background: var(--banner-orange);
-    color: var(--primary-blue);
-  }
-
-  /* Answer Key Review Section */
   .review-section-header {
     background: var(--primary-blue);
     color: #ffffff;
@@ -624,10 +580,7 @@
     align-items: center;
   }
 
-  .review-filter-pills {
-    display: flex;
-    gap: 6px;
-  }
+  .review-filter-pills { display: flex; gap: 6px; }
 
   .rev-pill {
     background: rgba(255,255,255,0.2);
@@ -640,10 +593,7 @@
     cursor: pointer;
   }
 
-  .rev-pill.active {
-    background: var(--banner-orange);
-    color: var(--primary-blue);
-  }
+  .rev-pill.active { background: var(--banner-orange); color: var(--primary-blue); }
 
   .review-list {
     display: flex;
@@ -660,13 +610,8 @@
     box-shadow: 0 2px 5px rgba(0,0,0,0.04);
   }
 
-  .review-item.rev-right {
-    border-left: 6px solid var(--success-green);
-  }
-
-  .review-item.rev-wrong {
-    border-left: 6px solid var(--danger-red);
-  }
+  .review-item.rev-right { border-left: 6px solid var(--success-green); }
+  .review-item.rev-wrong { border-left: 6px solid var(--danger-red); }
 
   .rev-q-head {
     display: flex;
@@ -682,20 +627,9 @@
     border-radius: 6px;
   }
 
-  .rev-badge.right {
-    background: #dcfce7;
-    color: #166534;
-  }
-
-  .rev-badge.wrong {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .rev-badge.timeout {
-    background: #fef3c7;
-    color: #92400e;
-  }
+  .rev-badge.right { background: #dcfce7; color: #166534; }
+  .rev-badge.wrong { background: #fee2e2; color: #991b1b; }
+  .rev-badge.timeout { background: #fef3c7; color: #92400e; }
 
   .rev-q-text {
     font-size: 14px;
@@ -713,15 +647,8 @@
     margin-top: 4px;
   }
 
-  .rev-ans-user-wrong {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .rev-ans-correct {
-    background: #dcfce7;
-    color: #166534;
-  }
+  .rev-ans-user-wrong { background: #fee2e2; color: #991b1b; }
+  .rev-ans-correct { background: #dcfce7; color: #166534; }
 
   .loading-state {
     grid-column: span 2;
@@ -753,14 +680,12 @@
 
     <div class="portal-sub">Select Your Trade Module / अपना ट्रेड मॉड्यूल चुनें</div>
 
-    <!-- Filter Tabs -->
     <div class="filter-tabs">
       <button class="tab-btn active" onclick="filterCategories('all', this)">All</button>
       <button class="tab-btn" onclick="filterCategories('worker', this)">1st Year</button>
       <button class="tab-btn" onclick="filterCategories('helper', this)">2nd Year</button>
     </div>
 
-    <!-- Category Grid -->
     <div class="category-grid" id="category-grid-container">
       <div class="loading-state">Syncing modules from Firebase...</div>
     </div>
@@ -768,7 +693,6 @@
 
   <!-- QUIZ SCREEN -->
   <div id="quiz-screen">
-    <!-- Top White Header -->
     <div class="quiz-top-header">
       <button class="back-btn" onclick="goToTopics()">
         <span class="back-icon">←</span> Back to Topics
@@ -779,18 +703,15 @@
       </div>
     </div>
 
-    <!-- Orange Topic Title Bar -->
     <div id="quiz-title" class="orange-topic-banner">
       Loading Topic...
     </div>
 
-    <!-- Time Left & Right Answer Row -->
     <div class="quiz-status-row">
       <div>TIME LEFT: <span id="timer-val" class="status-highlight">55</span></div>
       <div>RIGHT ANSWER: <span id="score-val" class="status-highlight">0</span></div>
     </div>
 
-    <!-- Question Card with Overlapping Pill -->
     <div class="question-wrapper">
       <div class="question-counter-pill" id="counter-badge">1 / 10</div>
       <div class="question-card">
@@ -799,18 +720,15 @@
       </div>
     </div>
 
-    <!-- Option Cards -->
     <div id="options-container" class="options-list"></div>
 
-    <!-- Next Action Button -->
     <div class="action-footer">
       <button id="next-btn" class="next-btn" onclick="nextQuestion()">Next Question ➔</button>
     </div>
   </div>
 
-  <!-- ENHANCED CBT RESULT SCREEN -->
+  <!-- RESULT SCREEN -->
   <div id="result-screen">
-    <!-- Top White Header -->
     <div class="quiz-top-header">
       <button class="back-btn" onclick="goToTopics()">
         <span class="back-icon">←</span> Back to Topics
@@ -821,13 +739,11 @@
       </div>
     </div>
 
-    <!-- Orange Result Banner -->
     <div id="result-topic-banner" class="orange-topic-banner">
       Exam Score Card | परीक्षा परिणाम
     </div>
 
     <div class="result-body">
-      <!-- Score Card Summary -->
       <div class="score-summary-card">
         <div id="result-stamp" class="status-stamp pass">QUALIFIED / उत्तीर्ण</div>
 
@@ -845,7 +761,6 @@
           </div>
         </div>
 
-        <!-- 4-Stat Breakdown -->
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-val" id="stat-total">0</div>
@@ -866,13 +781,11 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
       <div class="result-actions">
         <button class="btn-result btn-reattempt" onclick="reattemptQuiz()">↻ Re-Attempt Test</button>
         <button class="btn-result btn-topics" onclick="goToTopics()">☰ All Topics</button>
       </div>
 
-      <!-- Detailed Answer Key Review -->
       <div class="review-section-header">
         <span>Answer Sheet Review</span>
         <div class="review-filter-pills">
@@ -914,7 +827,6 @@
   let timerInterval = null;
   let answered = false;
 
-  // Visual metadata mappings for Electrician Trade Modules
   const categoryMeta = {
     test1: {
       type: "worker",
@@ -1006,32 +918,17 @@
     return arr;
   }
 
+  // Updated Audio Play Function using correct.mp3 and worang.mp3
   function playSound(type) {
     try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      if (type === 'correct') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(450, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(850, audioCtx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.15);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.3);
-      }
-    } catch (e) {}
+      const audioFileName = (type === 'correct') ? 'correct.mp3' : 'worang.mp3';
+      const audio = new Audio(audioFileName);
+      audio.play().catch(e => {
+        console.log("Audio play blocked or file missing:", e);
+      });
+    } catch (e) {
+      console.log("Error playing sound:", e);
+    }
   }
 
   function startQuiz(topicKey) {
@@ -1168,7 +1065,7 @@
       score++;
       document.getElementById('score-val').textContent = score;
     } else {
-      playSound('wrong');
+      playSound('wrong'); // Yeh function andar se 'worang.mp3' play karega
     }
 
     recordResponse(activeQuestions[currentQuestionIndex], selectedText, isCorrect, false, shuffledOptions);
@@ -1190,7 +1087,7 @@
     if (answered) return;
     answered = true;
     clearInterval(timerInterval);
-    playSound('wrong');
+    playSound('wrong'); // Time out hone par bhi 'worang.mp3' play hoga
 
     const currentQ = activeQuestions[currentQuestionIndex];
     recordResponse(currentQ, "Time Out (Not Answered)", false, true, currentQ.options);
@@ -1241,7 +1138,6 @@
     const wrongQ = totalQ - score;
     const percentage = totalQ > 0 ? Math.round((score / totalQ) * 100) : 0;
 
-    // Update numbers
     document.getElementById('final-score').textContent = `${score} / ${totalQ}`;
     document.getElementById('score-pct-text').textContent = `${percentage}%`;
     document.getElementById('stat-total').textContent = totalQ;
@@ -1249,13 +1145,11 @@
     document.getElementById('stat-wrong').textContent = wrongQ;
     document.getElementById('stat-time').textContent = formatDuration(totalTimeTaken);
 
-    // Update circular ring progress
     const circleEl = document.getElementById('score-circle');
     const ringDeg = Math.round((percentage / 100) * 360);
     const ringColor = percentage >= 40 ? 'var(--success-green)' : 'var(--danger-red)';
     circleEl.style.background = `conic-gradient(${ringColor} ${ringDeg}deg, #e2e8f0 ${ringDeg}deg)`;
 
-    // Status Stamp & Grade Text
     const stampEl = document.getElementById('result-stamp');
     const gradeEl = document.getElementById('score-grade-text');
 
@@ -1277,7 +1171,6 @@
       gradeEl.textContent = "Below Passing Marks (40%)";
     }
 
-    // Reset filter pills & render review list
     document.querySelectorAll('.rev-pill').forEach((p, idx) => {
       p.classList.toggle('active', idx === 0);
     });
@@ -1331,7 +1224,6 @@
     }).join('');
   }
 
-  // Initial load
   fetchCategoriesFromFirebase();
 </script>
 
