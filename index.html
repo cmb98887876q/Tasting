@@ -82,6 +82,12 @@
     border-radius: 8px;
     padding: 4px 10px;
     background: #f8fafc;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .brand-pill:hover {
+    background: #f1f5f9;
   }
 
   .brand-badge {
@@ -248,6 +254,12 @@
     border-radius: 8px;
     padding: 4px 10px;
     background: #ffffff;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .portal-logo-box:hover {
+    background: #f1f5f9;
   }
 
   .logo-badge-mini {
@@ -667,7 +679,8 @@
   <!-- TOPIC & CATEGORY SELECTION SCREEN -->
   <div id="topic-screen">
     <div class="portal-top-bar">
-      <div class="brand-pill">
+      <!-- Clickable brand pill navigating to admin.html -->
+      <div class="brand-pill" onclick="window.location.href='admin.html'" title="Open Admin Panel">
         <span class="brand-badge">ITI</span>
         <span class="brand-name">Ncvt Online</span>
       </div>
@@ -697,7 +710,8 @@
       <button class="back-btn" onclick="goToTopics()">
         <span class="back-icon">←</span> Back to Topics
       </button>
-      <div class="portal-logo-box">
+      <!-- Clickable logo box inside quiz screen navigating to admin.html -->
+      <div class="portal-logo-box" onclick="window.location.href='admin.html'" title="Open Admin Panel">
         <span class="logo-badge-mini">ITI</span>
         <span class="logo-text-mini">Ncvt Online</span>
       </div>
@@ -733,7 +747,8 @@
       <button class="back-btn" onclick="goToTopics()">
         <span class="back-icon">←</span> Back to Topics
       </button>
-      <div class="portal-logo-box">
+      <!-- Clickable logo box inside result screen navigating to admin.html -->
+      <div class="portal-logo-box" onclick="window.location.href='admin.html'" title="Open Admin Panel">
         <span class="logo-badge-mini">ITI</span>
         <span class="logo-text-mini">Ncvt Online</span>
       </div>
@@ -918,7 +933,6 @@
     return arr;
   }
 
-  // Audio Play Function with strict 2-second max limit
   function playSound(type) {
     try {
       const audioFileName = (type === 'correct') ? 'correct.mp3' : 'worang.mp3';
@@ -930,7 +944,7 @@
             audio.pause();
             audio.currentTime = 0;
           }
-        }, 2000); // 2000 milliseconds = 2 seconds max
+        }, 2000);
       }).catch(e => {
         console.log("Audio play blocked or file missing:", e);
       });
