@@ -918,12 +918,20 @@
     return arr;
   }
 
-  // Updated Audio Play Function using correct.mp3 and worang.mp3
+  // Audio Play Function with strict 2-second max limit
   function playSound(type) {
     try {
       const audioFileName = (type === 'correct') ? 'correct.mp3' : 'worang.mp3';
       const audio = new Audio(audioFileName);
-      audio.play().catch(e => {
+      
+      audio.play().then(() => {
+        setTimeout(() => {
+          if (!audio.paused) {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+        }, 2000); // 2000 milliseconds = 2 seconds max
+      }).catch(e => {
         console.log("Audio play blocked or file missing:", e);
       });
     } catch (e) {
@@ -1065,7 +1073,7 @@
       score++;
       document.getElementById('score-val').textContent = score;
     } else {
-      playSound('wrong'); // Yeh function andar se 'worang.mp3' play karega
+      playSound('wrong');
     }
 
     recordResponse(activeQuestions[currentQuestionIndex], selectedText, isCorrect, false, shuffledOptions);
@@ -1087,7 +1095,7 @@
     if (answered) return;
     answered = true;
     clearInterval(timerInterval);
-    playSound('wrong'); // Time out hone par bhi 'worang.mp3' play hoga
+    playSound('wrong');
 
     const currentQ = activeQuestions[currentQuestionIndex];
     recordResponse(currentQ, "Time Out (Not Answered)", false, true, currentQ.options);
