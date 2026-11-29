@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITI Electrician CBT - Admin Panel</title>
+
+<!-- Firebase SDKs (v8 compatibility mode) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+  :root {
+    --sky-bg: #bce6ff;
+    --banner-orange: #ff9d3b;
+    --primary-blue: #0f3d7a;
+    --border-blue: #1a73e8;
+    --text-dark: #111827;
+    --danger-red: #e60023;
+    --success-green: #16a34a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: #e2e8f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .admin-wrapper {
+    width: 100%;
+    max-width: 520px;
+    min-height: 100vh;
+    background-color: var(--sky-bg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 540px) {
+    .admin-wrapper {
+      min-height: auto;
+      max-height: 92vh;
+      border-radius: 20px;
+      margin: 16px;
+      overflow: hidden;
+    }
+  }
+
+  .top-header {
+    background-color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .portal-logo-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    padding: 4px 10px;
+    background: #ffffff;
+  }
+
+  .logo-badge-mini {
+    background: #b91c1c;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .logo-text-mini {
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .admin-pill {
+    background: #dcfce7;
+    color: #166534;
+    border: 1.5px solid #16a34a;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.4px;
+  }
+
+  .orange-banner {
+    background-color: var(--banner-orange);
+    color: var(--primary-blue);
+    text-align: center;
+    padding: 10px 12px;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .admin-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cbt-card {
+    background: #ffffff;
+    border: 2px solid var(--border-blue);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 3px 8px rgba(15, 61, 122, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-heading {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 1.5px dashed #cbd5e1;
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    background: #f8fafc;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--border-blue);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+  }
+
+  .option-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #f0f9ff;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #93c5fd;
+    transition: border-color 0.2s;
+  }
+
+  .option-row:has(input[type="radio"]:checked) {
+    background: #dcfce7;
+    border-color: var(--success-green);
+  }
+
+  .option-letter {
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--primary-blue);
+    min-width: 18px;
+  }
+
+  .option-row input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--success-green);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .option-row input[type="text"] {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+  }
+
+  .btn-upload {
+    width: 100%;
+    background-color: var(--primary-blue);
+    color: #ffffff;
+    border: 2px solid #09254d;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(15, 61, 122, 0.22);
+    transition: transform 0.15s ease, background 0.2s;
+  }
+
+  .btn-upload:hover {
+    background-color: #0b2e5e;
+  }
+
+  .btn-upload:active {
+    transform: scale(0.99);
+  }
+
+  .status-msg {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    min-height: 18px;
+  }
+
+  .questions-list-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .question-item-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border-blue);
+    border-left: 5px solid var(--primary-blue);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+  }
+
+  .q-details {
+    font-size: 13.5px;
+    color: var(--text-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    word-break: break-word;
+    flex-grow: 1;
+  }
+
+  .q-title-line {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .q-title-line span {
+    color: var(--primary-blue);
+    font-weight: 900;
+  }
+
+  .q-opts-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .opt-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+
+  .opt-chip.is-right {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+    font-weight: 800;
+  }
+
+  .delete-btn {
+    background: #fee2e2;
+    color: var(--danger-red);
+    border: 1.5px solid #fca5a5;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+
+  .delete-btn:hover {
+    background: var(--danger-red);
+    color: #ffffff;
+    border-color: var(--danger-red);
+  }
+</style>
+</head>
+<body>
+
+<div class="admin-wrapper">
+  <div class="top-header">
+    <div class="portal-logo-box">
+      <span class="logo-badge-mini">ITI</span>
+      <span class="logo-text-mini">Ncvt Online</span>
+    </div>
+    <span class="admin-pill">● ADMIN PANEL</span>
+  </div>
+
+  <div class="orange-banner">
+    CBT Question Bank Manager
+  </div>
+
+  <div class="admin-body">
+
+    <div class="cbt-card">
+      <div class="card-heading">
+        <span>Add New Question</span>
+      </div>
+
+      <div class="form-group">
+        <label>Question</label>
+        <textarea id="q-en" rows="2" placeholder="Enter question text..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Diagram / Image URL (Optional)</label>
+        <input type="text" id="q-img" placeholder="https://example.com/diagram.png">
+      </div>
+
+      <div class="card-heading" style="margin-top: 4px;">
+        <span>Options (Select Right Answer)</span>
+      </div>
+
+      <!-- Option A -->
+      <div class="option-row">
+        <input type="radio" name="correct-opt" value="0" checked>
+        <span class="option-letter">A:</span>
+        <input type="text" id="opt-en-0" placeholder="Enter Option A">
+      </div>
+
+      <!-- Option B -->
+      <div class="option-row">
+        <input type="radio" name="correct-opt" value="1">
+        <span class="option-letter">B:</span>
+        <input type="text" id="opt-en-1" placeholder="Enter Option B">
+      </div>
+
+      <!-- Option C -->
+      <div class="option-row">
+        <input type="radio" name="correct-opt" value="2">
+        <span class="option-letter">C:</span>
+        <input type="text" id="opt-en-2" placeholder="Enter Option C">
+      </div>
+
+      <!-- Option D -->
+      <div class="option-row">
+        <input type="radio" name="correct-opt" value="3">
+        <span class="option-letter">D:</span>
+        <input type="text" id="opt-en-3" placeholder="Enter Option D">
+      </div>
+
+      <button class="btn-upload" onclick="saveQuestionToFirebase()">Upload Question to Database ➔</button>
+      <div id="status-display" class="status-msg"></div>
+    </div>
+
+    <div class="cbt-card">
+      <div class="card-heading">
+        <span>All Saved Questions</span>
+        <span style="background: var(--primary-blue); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 12px;" id="q-count">0</span>
+      </div>
+
+      <div id="questions-list-box" class="questions-list-box">
+        <span style="font-size:13px; color:#64748b; text-align:center; padding:10px;">Loading questions...</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Firebase Configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCftSZwVqMKDNyadoEd-SPM3PWIKsNEkxc",
+    authDomain: "apnashop-c71b9.firebaseapp.com",
+    databaseURL: "https://apnashop-c71b9-default-rtdb.firebaseio.com",
+    projectId: "apnashop-c71b9",
+    storageBucket: "apnashop-c71b9.firebasestorage.app",
+    messagingSenderId: "300175181822",
+    appId: "1:300175181822:web:151dbd83aebe6a306e22af"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+  const defaultTopicKey = "test1";
+
+  let existingQuestionsCache = {};
+
+  function loadExistingQuestions() {
+    database.ref(`quizData/${defaultTopicKey}/questions`).on('value', (snapshot) => {
+      const data = snapshot.val();
+      existingQuestionsCache = data || {};
+      const listContainer = document.getElementById('questions-list-box');
+      const countEl = document.getElementById('q-count');
+
+      if (!data) {
+        listContainer.innerHTML = `<span style="font-size:13px; color:#64748b; text-align:center; padding:10px;">No questions added yet.</span>`;
+        countEl.textContent = "0";
+        return;
+      }
+
+      let html = '';
+      let count = 0;
+      const keys = ['A', 'B', 'C', 'D'];
+
+      for (let qId in data) {
+        const q = data[qId];
+        count++;
+
+        let optsHtml = '';
+        if (Array.isArray(q.options)) {
+          optsHtml = `<div class="q-opts-mini">` + q.options.map((opt, idx) => {
+            const isRight = opt.isCorrect === true || opt.isCorrect === "true";
+            return `<span class="opt-chip ${isRight ? 'is-right' : ''}">${keys[idx]}: ${opt.en} ${isRight ? '✔' : ''}</span>`;
+          }).join('') + `</div>`;
+        }
+
+        html += `
+          <div class="question-item-card">
+            <div class="q-details">
+              <div class="q-title-line"><span>Q${count}:</span> ${q.qEn}</div>
+              ${optsHtml}
+            </div>
+            <button class="delete-btn" onclick="deleteQuestion('${qId}')">Delete</button>
+          </div>
+        `;
+      }
+
+      listContainer.innerHTML = html;
+      countEl.textContent = count;
+    });
+  }
+
+  function saveQuestionToFirebase() {
+    const statusEl = document.getElementById('status-display');
+    const qEnInput = document.getElementById('q-en');
+    const qEn = qEnInput.value.trim();
+    const qImg = document.getElementById('q-img').value.trim();
+
+    if (!qEn) {
+      alert("Please enter the question text.");
+      return;
+    }
+
+    // Check for duplicate question (case-insensitive & trimmed match)
+    for (let qId in existingQuestionsCache) {
+      const existingQ = existingQuestionsCache[qId];
+      if (existingQ.qEn && existingQ.qEn.trim().toLowerCase() === qEn.toLowerCase()) {
+        statusEl.style.color = "var(--danger-red)";
+        statusEl.textContent = "⚠ Ye question pehle se database mein added hai!";
+        return;
+      }
+    }
+
+    const correctRadio = document.querySelector('input[name="correct-opt"]:checked');
+    const correctIndex = parseInt(correctRadio.value);
+
+    let options = [];
+    for (let i = 0; i < 4; i++) {
+      const enVal = document.getElementById(`opt-en-${i}`).value.trim();
+
+      if (!enVal) {
+        alert(`Please fill in Option ${String.fromCharCode(65 + i)}.`);
+        return;
+      }
+
+      options.push({
+        en: enVal,
+        hi: "",
+        isCorrect: (i === correctIndex)
+      });
+    }
+
+    statusEl.style.color = "var(--primary-blue)";
+    statusEl.textContent = "Uploading question to database...";
+
+    const newQRef = database.ref(`quizData/${defaultTopicKey}/questions`).push();
+    
+    let updates = {};
+    updates[`quizData/${defaultTopicKey}/questions/${newQRef.key}`] = {
+      qEn: qEn,
+      qHi: "",
+      img: qImg || "",
+      options: options
+    };
+
+    database.ref().update(updates)
+      .then(() => {
+        statusEl.style.color = "var(--success-green)";
+        statusEl.textContent = "✔ Question successfully added!";
+        clearForm();
+        setTimeout(() => { statusEl.textContent = ""; }, 3000);
+      })
+      .catch(error => {
+        statusEl.style.color = "var(--danger-red)";
+        statusEl.textContent = "Error: " + error.message;
+      });
+  }
+
+  function deleteQuestion(qId) {
+    if (confirm("Are you sure you want to delete this question?")) {
+      database.ref(`quizData/${defaultTopicKey}/questions/${qId}`).remove()
+        .catch(err => alert("Failed to delete: " + err.message));
+    }
+  }
+
+  function clearForm() {
+    document.getElementById('q-en').value = "";
+    document.getElementById('q-img').value = "";
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`opt-en-${i}`).value = "";
+    }
+    document.querySelector('input[name="correct-opt"][value="0"]').checked = true;
+  }
+
+  loadExistingQuestions();
+</script>
+
+</body>
+</html>
