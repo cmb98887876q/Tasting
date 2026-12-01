@@ -210,6 +210,12 @@
     padding: 8px 10px;
   }
 
+  .form-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
   .btn-upload {
     width: 100%;
     background-color: var(--primary-blue);
@@ -230,6 +236,33 @@
 
   .btn-upload:active {
     transform: scale(0.99);
+  }
+
+  .btn-upload.is-editing {
+    background-color: var(--success-green);
+    border-color: #14532d;
+  }
+
+  .btn-upload.is-editing:hover {
+    background-color: #15803d;
+  }
+
+  .btn-cancel-edit {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 2px solid #cbd5e1;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-cancel-edit:hover {
+    background-color: #e2e8f0;
+    color: var(--text-dark);
   }
 
   .status-msg {
@@ -256,6 +289,13 @@
     align-items: flex-start;
     gap: 10px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    transition: all 0.2s ease;
+  }
+
+  .question-item-card.editing-active {
+    background: #fefce8;
+    border-color: #eab308;
+    border-left-color: #ca8a04;
   }
 
   .q-details {
@@ -301,6 +341,31 @@
     font-weight: 800;
   }
 
+  .card-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .edit-btn {
+    background: #e0f2fe;
+    color: var(--primary-blue);
+    border: 1.5px solid #93c5fd;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .edit-btn:hover {
+    background: var(--primary-blue);
+    color: #ffffff;
+    border-color: var(--primary-blue);
+  }
+
   .delete-btn {
     background: #fee2e2;
     color: var(--danger-red);
@@ -310,7 +375,6 @@
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
-    flex-shrink: 0;
     transition: all 0.15s ease;
   }
 
@@ -336,11 +400,12 @@
     CBT Question Bank Manager
   </div>
 
-  <div class="admin-body">
+  <div class="admin-body" id="admin-scroll-body">
 
-    <div class="cbt-card">
+    <div class="cbt-card" id="question-form-card">
       <div class="card-heading">
-        <span>Add New Question</span>
+        <span id="form-card-title">Add New Question</span>
+        <span id="editing-badge" style="display:none; background:#fef08a; color:#854d0e; padding:2px 8px; border-radius:6px; font-size:11px;">EDIT MODE</span>
       </div>
 
       <div class="form-group">
@@ -385,7 +450,10 @@
         <input type="text" id="opt-en-3" placeholder="Enter Option D">
       </div>
 
-      <button class="btn-upload" onclick="saveQuestionToFirebase()">Upload Question to Database ➔</button>
+      <div class="form-actions">
+        <button id="submit-btn" class="btn-upload" onclick="saveQuestionToFirebase()">Upload Question to Database ➔</button>
+        <button id="cancel-edit-btn" class="btn-cancel-edit" style="display:none;" onclick="cancelEditMode()">Cancel</button>
+      </div>
       <div id="status-display" class="status-msg"></div>
     </div>
 
@@ -420,50 +488,116 @@
   const defaultTopicKey = "test1";
 
   let existingQuestionsCache = {};
+  let editingQuestionId = null;
+
+  function renderQuestionsList() {
+    const data = existingQuestionsCache;
+    const listContainer = document.getElementById('questions-list-box');
+    const countEl = document.getElementById('q-count');
+
+    if (!data || Object.keys(data).length === 0) {
+      listContainer.innerHTML = `<span style="font-size:13px; color:#64748b; text-align:center; padding:10px;">No questions added yet.</span>`;
+      countEl.textContent = "0";
+      return;
+    }
+
+    let html = '';
+    let count = 0;
+    const keys = ['A', 'B', 'C', 'D'];
+
+    for (let qId in data) {
+      const q = data[qId];
+      count++;
+
+      let optsHtml = '';
+      if (Array.isArray(q.options)) {
+        optsHtml = `<div class="q-opts-mini">` + q.options.map((opt, idx) => {
+          const isRight = opt.isCorrect === true || opt.isCorrect === "true";
+          return `<span class="opt-chip ${isRight ? 'is-right' : ''}">${keys[idx]}: ${opt.en} ${isRight ? '✔' : ''}</span>`;
+        }).join('') + `</div>`;
+      }
+
+      const isCurrentlyEditing = (editingQuestionId === qId);
+
+      html += `
+        <div class="question-item-card ${isCurrentlyEditing ? 'editing-active' : ''}">
+          <div class="q-details">
+            <div class="q-title-line"><span>Q${count}:</span> ${q.qEn}</div>
+            ${optsHtml}
+          </div>
+          <div class="card-actions">
+            <button class="edit-btn" onclick="editQuestion('${qId}')">Edit</button>
+            <button class="delete-btn" onclick="deleteQuestion('${qId}')">Delete</button>
+          </div>
+        </div>
+      `;
+    }
+
+    listContainer.innerHTML = html;
+    countEl.textContent = count;
+  }
 
   function loadExistingQuestions() {
     database.ref(`quizData/${defaultTopicKey}/questions`).on('value', (snapshot) => {
-      const data = snapshot.val();
-      existingQuestionsCache = data || {};
-      const listContainer = document.getElementById('questions-list-box');
-      const countEl = document.getElementById('q-count');
-
-      if (!data) {
-        listContainer.innerHTML = `<span style="font-size:13px; color:#64748b; text-align:center; padding:10px;">No questions added yet.</span>`;
-        countEl.textContent = "0";
-        return;
+      existingQuestionsCache = snapshot.val() || {};
+      if (editingQuestionId && !existingQuestionsCache[editingQuestionId]) {
+        cancelEditMode();
       }
-
-      let html = '';
-      let count = 0;
-      const keys = ['A', 'B', 'C', 'D'];
-
-      for (let qId in data) {
-        const q = data[qId];
-        count++;
-
-        let optsHtml = '';
-        if (Array.isArray(q.options)) {
-          optsHtml = `<div class="q-opts-mini">` + q.options.map((opt, idx) => {
-            const isRight = opt.isCorrect === true || opt.isCorrect === "true";
-            return `<span class="opt-chip ${isRight ? 'is-right' : ''}">${keys[idx]}: ${opt.en} ${isRight ? '✔' : ''}</span>`;
-          }).join('') + `</div>`;
-        }
-
-        html += `
-          <div class="question-item-card">
-            <div class="q-details">
-              <div class="q-title-line"><span>Q${count}:</span> ${q.qEn}</div>
-              ${optsHtml}
-            </div>
-            <button class="delete-btn" onclick="deleteQuestion('${qId}')">Delete</button>
-          </div>
-        `;
-      }
-
-      listContainer.innerHTML = html;
-      countEl.textContent = count;
+      renderQuestionsList();
     });
+  }
+
+  function editQuestion(qId) {
+    const q = existingQuestionsCache[qId];
+    if (!q) return;
+
+    editingQuestionId = qId;
+
+    document.getElementById('q-en').value = q.qEn || "";
+    document.getElementById('q-img').value = q.img || "";
+
+    let correctIdx = 0;
+    if (Array.isArray(q.options)) {
+      for (let i = 0; i < 4; i++) {
+        const opt = q.options[i] || { en: "", isCorrect: false };
+        document.getElementById(`opt-en-${i}`).value = opt.en || "";
+        if (opt.isCorrect === true || opt.isCorrect === "true") {
+          correctIdx = i;
+        }
+      }
+    }
+
+    const radioToSelect = document.querySelector(`input[name="correct-opt"][value="${correctIdx}"]`);
+    if (radioToSelect) radioToSelect.checked = true;
+
+    document.getElementById('form-card-title').textContent = "Edit Question";
+    document.getElementById('editing-badge').style.display = "inline-block";
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.textContent = "Update Question ✔";
+    submitBtn.classList.add('is-editing');
+    document.getElementById('cancel-edit-btn').style.display = "inline-block";
+    document.getElementById('status-display').textContent = "";
+
+    renderQuestionsList();
+
+    const scrollBody = document.getElementById('admin-scroll-body');
+    if (scrollBody) {
+      scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEditMode() {
+    editingQuestionId = null;
+    clearForm();
+    document.getElementById('form-card-title').textContent = "Add New Question";
+    document.getElementById('editing-badge').style.display = "none";
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.textContent = "Upload Question to Database ➔";
+    submitBtn.classList.remove('is-editing');
+    document.getElementById('cancel-edit-btn').style.display = "none";
+    document.getElementById('status-display').textContent = "";
+    renderQuestionsList();
   }
 
   function saveQuestionToFirebase() {
@@ -477,8 +611,9 @@
       return;
     }
 
-    // Check for duplicate question (case-insensitive & trimmed match)
+    // Check for duplicate question (skip self if editing)
     for (let qId in existingQuestionsCache) {
+      if (editingQuestionId && qId === editingQuestionId) continue;
       const existingQ = existingQuestionsCache[qId];
       if (existingQ.qEn && existingQ.qEn.trim().toLowerCase() === qEn.toLowerCase()) {
         statusEl.style.color = "var(--danger-red)";
@@ -499,31 +634,46 @@
         return;
       }
 
+      const existingHi = (editingQuestionId && existingQuestionsCache[editingQuestionId]?.options?.[i]?.hi) || "";
+
       options.push({
         en: enVal,
-        hi: "",
+        hi: existingHi,
         isCorrect: (i === correctIndex)
       });
     }
 
-    statusEl.style.color = "var(--primary-blue)";
-    statusEl.textContent = "Uploading question to database...";
+    const isUpdating = Boolean(editingQuestionId);
+    const targetKey = isUpdating
+      ? editingQuestionId
+      : database.ref(`quizData/${defaultTopicKey}/questions`).push().key;
 
-    const newQRef = database.ref(`quizData/${defaultTopicKey}/questions`).push();
-    
+    const existingQHi = (isUpdating && existingQuestionsCache[targetKey]?.qHi) || "";
+
+    statusEl.style.color = "var(--primary-blue)";
+    statusEl.textContent = isUpdating
+      ? "Updating question in database..."
+      : "Uploading question to database...";
+
     let updates = {};
-    updates[`quizData/${defaultTopicKey}/questions/${newQRef.key}`] = {
+    updates[`quizData/${defaultTopicKey}/questions/${targetKey}`] = {
       qEn: qEn,
-      qHi: "",
+      qHi: existingQHi,
       img: qImg || "",
       options: options
     };
 
     database.ref().update(updates)
       .then(() => {
-        statusEl.style.color = "var(--success-green)";
-        statusEl.textContent = "✔ Question successfully added!";
-        clearForm();
+        if (isUpdating) {
+          cancelEditMode();
+          statusEl.style.color = "var(--success-green)";
+          statusEl.textContent = "✔ Question successfully updated!";
+        } else {
+          statusEl.style.color = "var(--success-green)";
+          statusEl.textContent = "✔ Question successfully added!";
+          clearForm();
+        }
         setTimeout(() => { statusEl.textContent = ""; }, 3000);
       })
       .catch(error => {
@@ -534,6 +684,9 @@
 
   function deleteQuestion(qId) {
     if (confirm("Are you sure you want to delete this question?")) {
+      if (editingQuestionId === qId) {
+        cancelEditMode();
+      }
       database.ref(`quizData/${defaultTopicKey}/questions/${qId}`).remove()
         .catch(err => alert("Failed to delete: " + err.message));
     }
